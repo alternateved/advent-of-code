@@ -1,6 +1,6 @@
 .env
 */resources
-/target
+*/target
 /classes
 /checkouts
 profiles.clj
