@@ -3,7 +3,7 @@ use std::{cmp::Ordering, collections::HashMap};
 fn product_of_ids(input: &str, compare: impl FnMut(&(i32, i32), &(i32, i32)) -> Ordering) -> i32 {
     let mut ids = HashMap::new();
 
-    for raw in input.split_whitespace() {
+    for raw in input.lines() {
         let id: i32 = raw.parse().unwrap();
         *ids.entry(id).or_insert(0) += 1;
     }
