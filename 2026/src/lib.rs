@@ -25,7 +25,7 @@ pub fn print_result(d: &Day) {
 
 pub fn read_input(day: u8, example: bool) -> String {
     let suffix = if example { "_example" } else { "" };
-    let path = format!("./resources/input{:0>2}{suffix}", day);
+    let path = format!("./resources/input{day:0>2}{suffix}");
 
     fs::read_to_string(path).unwrap()
 }
