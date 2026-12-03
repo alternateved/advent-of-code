@@ -2,12 +2,12 @@ use std::cmp::Reverse;
 
 const WAYPOINTS: &str = "oygbvr";
 
-fn calculate_distance(mut program: impl Iterator<Item = char>) -> i32 {
+fn calculate_distance(mut program: impl Iterator<Item = u8>) -> i32 {
     let mut distance = 0;
     let mut step = 1;
     let mut s = program.next().unwrap();
 
-    for c in WAYPOINTS.chars().cycle() {
+    for c in WAYPOINTS.bytes().cycle() {
         if c == s {
             distance += step;
             step = 1;
@@ -24,12 +24,12 @@ fn calculate_distance(mut program: impl Iterator<Item = char>) -> i32 {
 }
 
 pub fn part1(input: &str) -> i32 {
-    calculate_distance(input.trim().chars())
+    calculate_distance(input.trim().bytes())
 }
 
 pub fn part2(input: &str) -> i32 {
-    let color_distance = |c: char| WAYPOINTS.find(c).unwrap();
-    let mut steps: Vec<_> = input.trim().chars().collect();
+    let color_distance = |c| WAYPOINTS.bytes().position(|b| b == c);
+    let mut steps: Vec<_> = input.trim().bytes().collect();
     steps.sort_unstable_by_key(|&c| Reverse(color_distance(c)));
 
     calculate_distance(steps.into_iter())
