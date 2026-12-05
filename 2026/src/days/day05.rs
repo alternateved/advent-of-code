@@ -1,5 +1,6 @@
-use std::collections::HashSet;
+use std::{collections::HashSet, num::ParseIntError, str::FromStr};
 
+#[derive(Debug)]
 enum Op {
     Set(i32),
     Multiply(i32),
@@ -9,77 +10,94 @@ enum Op {
     Bksp,
 }
 
-fn parse_operations(input: &str) -> Vec<Op> {
-    input
-        .split_whitespace()
-        .map(|tok| {
-            let mut it = tok.chars();
-            it.next();
-            it.next_back();
-
-            let inner = it.as_str();
-            match inner.chars().next() {
-                Some('*') => Op::Multiply(inner[1..].parse().unwrap()),
-                Some('/') => Op::Divide(inner[1..].parse().unwrap()),
-                Some('o') => Op::Oct,
-                Some('b') => Op::Bksp,
-                _ => match inner.split_once("->") {
-                    Some((from, to)) => Op::Replace(from.parse().unwrap(), to.parse().unwrap()),
-                    None => Op::Set(inner.parse().unwrap()),
-                },
-            }
-        })
-        .collect()
-}
-
-fn run_operation(v: i32, op: &Op) -> i32 {
-    match *op {
-        Op::Set(n) => {
-            if v == 0 {
-                n
-            } else {
-                format!("{v}{n}").parse().unwrap()
-            }
-        }
-        Op::Multiply(n) => v * n,
-        Op::Divide(n) => v / n,
-        Op::Replace(a, b) => v
-            .to_string()
-            .replace(a.to_string().as_str(), b.to_string().as_str())
-            .parse()
-            .unwrap(),
-        Op::Oct => format!("{v:o}").parse().unwrap(),
-        Op::Bksp => {
-            if v == 0 || v < 10 {
-                0
-            } else {
-                let s = v.to_string();
-                let mut new = s.chars();
-                new.next_back();
-                new.as_str().parse().unwrap()
+impl Op {
+    fn run(&self, x: i32) -> i32 {
+        match self {
+            Op::Set(n) => format!("{x}{n}").parse().unwrap(),
+            Op::Multiply(n) => x * n,
+            Op::Divide(n) => x / n,
+            Op::Replace(a, b) => x
+                .to_string()
+                .replace(&a.to_string(), &b.to_string())
+                .parse()
+                .unwrap(),
+            Op::Oct => format!("{x:o}").parse().unwrap(),
+            Op::Bksp => {
+                if x < 10 {
+                    0
+                } else {
+                    let s = x.to_string();
+                    let mut new = s.chars();
+                    new.next_back();
+                    new.as_str().parse().unwrap()
+                }
             }
         }
     }
 }
 
-fn reachable_numbers(operations: &Vec<Op>, limit: bool) -> HashSet<i32> {
-    let mut numbers = HashSet::new();
-    let mut current = vec![0];
-    let mut i = 0;
+impl FromStr for Op {
+    type Err = ParseOpError;
 
-    loop {
-        if limit && i == 3 {
-            break;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let s = s
+            .strip_prefix('[')
+            .and_then(|s| s.strip_suffix(']'))
+            .ok_or(ParseOpError)?;
+
+        if s == "oct" {
+            return Ok(Op::Oct);
         }
 
+        if s == "bksp" {
+            return Ok(Op::Bksp);
+        }
+
+        if let Some(n) = s.strip_prefix('*') {
+            return Ok(Op::Multiply(n.parse()?));
+        }
+
+        if let Some(n) = s.strip_prefix('/') {
+            return Ok(Op::Divide(n.parse()?));
+        }
+
+        match s.split_once("->") {
+            Some((from, to)) => Ok(Op::Replace(from.parse()?, to.parse()?)),
+            None => Ok(Op::Set(s.parse()?)),
+        }
+    }
+}
+
+#[derive(Debug)]
+struct ParseOpError;
+
+impl From<ParseIntError> for ParseOpError {
+    fn from(_: ParseIntError) -> Self {
+        ParseOpError
+    }
+}
+
+fn parse_operations(input: &str) -> Vec<Op> {
+    input
+        .split_whitespace()
+        .map(str::parse)
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap()
+}
+
+fn reachable_numbers(operations: &[Op], limit: bool) -> HashSet<i32> {
+    let max_depth = if limit { 3 } else { usize::MAX };
+    let mut numbers = HashSet::new();
+    let mut current = vec![0];
+
+    for _ in 0..max_depth {
         let mut next = Vec::new();
 
         for x in current {
             for op in operations {
-                let y = run_operation(x, op);
-                let digits = y.to_string().len();
+                let y = op.run(x);
 
-                if digits <= 4 && numbers.insert(y) {
+                if y < 10_000 && numbers.insert(y) {
                     next.push(y);
                 }
             }
@@ -90,7 +108,6 @@ fn reachable_numbers(operations: &Vec<Op>, limit: bool) -> HashSet<i32> {
         }
 
         current = next;
-        i += 1;
     }
 
     numbers
