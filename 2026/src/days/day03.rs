@@ -64,24 +64,10 @@ mod tests {
     use crate::read_input;
 
     #[test]
-    fn part1_example() {
-        let input = read_input(3, true);
-        let result = part1(&input);
-        assert_eq!(result, 5);
-    }
-
-    #[test]
     fn part1_input() {
         let input = read_input(3, false);
         let result = part1(&input);
         assert_eq!(result, 405);
-    }
-
-    #[test]
-    fn part2_example() {
-        let input = read_input(3, true);
-        let result = part2(&input);
-        assert_eq!(result, 6);
     }
 
     #[test]

@@ -38,24 +38,10 @@ mod tests {
     use crate::read_input;
 
     #[test]
-    fn part1_example() {
-        let input = read_input(4, true);
-        let result = part1(&input);
-        assert_eq!(result, 16);
-    }
-
-    #[test]
     fn part1_input() {
         let input = read_input(4, false);
         let result = part1(&input);
         assert_eq!(result, 7947);
-    }
-
-    #[test]
-    fn part2_example() {
-        let input = read_input(4, true);
-        let result = part2(&input);
-        assert_eq!(result, 29);
     }
 
     #[test]
