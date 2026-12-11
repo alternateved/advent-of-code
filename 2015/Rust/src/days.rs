@@ -3,6 +3,7 @@ use crate::Day;
 pub mod day01;
 pub mod day02;
 pub mod day03;
+pub mod day04;
 
 pub const DAYS: &[Day] = &[
     Day {
@@ -40,5 +41,17 @@ pub const DAYS: &[Day] = &[
         part: 2,
         example: false,
         solve: day03::part2,
+    },
+    Day {
+        n: 4,
+        part: 1,
+        example: false,
+        solve: day04::part1,
+    },
+    Day {
+        n: 4,
+        part: 2,
+        example: false,
+        solve: day04::part2,
     },
 ];
