@@ -6,6 +6,7 @@ pub mod day03;
 pub mod day04;
 pub mod day05;
 pub mod day06;
+pub mod day07;
 
 pub const DAYS: &[Day] = &[
     Day {
@@ -79,5 +80,17 @@ pub const DAYS: &[Day] = &[
         part: 2,
         example: false,
         solve: day06::part2,
+    },
+    Day {
+        n: 7,
+        part: 1,
+        example: false,
+        solve: day07::part1,
+    },
+    Day {
+        n: 7,
+        part: 2,
+        example: false,
+        solve: day07::part2,
     },
 ];
